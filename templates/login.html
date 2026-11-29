@@ -113,6 +113,60 @@
             font-size: 11px;
         }
 
+        .ed-role-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            height: 30px;
+            padding: 0 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 3px;
+            background-color: #f8faf7;
+            color: #334155;
+            font-size: 11.5px;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .ed-role-option:hover {
+            border-color: #7a9176;
+            background-color: #eef1ed;
+        }
+
+        .ed-role-radio:checked + .ed-role-option {
+            border-color: #52674e;
+            background-color: #eef1ed;
+            color: #2f3e2d;
+            font-weight: 600;
+            box-shadow: 0 0 0 2px rgba(82, 103, 78, 0.16);
+        }
+
+        .ed-role-tick {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            border: 1px solid #94a3b8;
+            background-color: #ffffff;
+            color: transparent;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1;
+            transition: all 140ms ease;
+            flex-shrink: 0;
+        }
+
+        .ed-role-radio:checked + .ed-role-option .ed-role-tick {
+            border-color: #52674e;
+            background-color: #52674e;
+            color: #ffffff;
+        }
+
         .ed-btn-submit {
             height: 29px;
             background-color: #52674e;
@@ -177,11 +231,49 @@
                     </div>
                 {% endif %}
 
-                <form method="POST" action="{% url 'login' %}" class="space-y-2">
+                <form method="POST" action="/accounts/login/" class="space-y-2">
                     {% csrf_token %}
                     {% if next %}
                         <input type="hidden" name="next" value="{{ next }}">
                     {% endif %}
+
+                    <!-- Role Tick Selector (Coordinator / Staff) -->
+                    {% with active_role=selected_role|default:"COORDINATOR" %}
+                    <div>
+                        <span class="block text-[11px] font-medium text-slate-700 mb-1">
+                            Sign In As:
+                        </span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <input type="radio"
+                                       name="login_role"
+                                       id="role_coordinator"
+                                       value="COORDINATOR"
+                                       class="ed-role-radio sr-only"
+                                       {% if active_role == "COORDINATOR" %}checked{% endif %}
+                                       required>
+                                <label for="role_coordinator" class="ed-role-option">
+                                    <span>Coordinator</span>
+                                    <span class="ed-role-tick" aria-hidden="true">&#10003;</span>
+                                </label>
+                            </div>
+
+                            <div>
+                                <input type="radio"
+                                       name="login_role"
+                                       id="role_staff"
+                                       value="STAFF"
+                                       class="ed-role-radio sr-only"
+                                       {% if active_role == "STAFF" %}checked{% endif %}
+                                       required>
+                                <label for="role_staff" class="ed-role-option">
+                                    <span>Staff</span>
+                                    <span class="ed-role-tick" aria-hidden="true">&#10003;</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
 
                     <!-- Username -->
                     <div>
@@ -194,7 +286,7 @@
                                 type="text"
                                 name="username"
                                 id="id_username"
-                                value="{{ form.username.value|default:'' }}"
+                                value="{{ username_value|default:form.username.value|default:'' }}"
                                 placeholder="Username"
                                 autocomplete="username"
                                 required

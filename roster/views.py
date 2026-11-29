@@ -48,12 +48,14 @@ def custom_login_view(request):
         return redirect(_resolve_safe_next_url(request, fallback_url))
 
     selected_institute = ALLOWED_INSTITUTE
+    selected_role = "COORDINATOR"
     username_value = ""
 
     if request.method == "POST":
         username_value = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         selected_institute = request.POST.get("institute", "")
+        selected_role = (request.POST.get("login_role") or "COORDINATOR").strip().upper()
         next_url = _resolve_safe_next_url(request, "coordinator")
 
         if selected_institute != ALLOWED_INSTITUTE:
@@ -67,14 +69,44 @@ def custom_login_view(request):
                 {
                     "username_value": username_value,
                     "selected_institute": selected_institute,
+                    "selected_role": selected_role,
                     "next": next_url,
                 },
             )
 
         user = authenticate(request, username=username_value, password=password)
         if user is not None:
+            actual_role = getattr(user, "role", None)
+            if selected_role == "COORDINATOR" and not (
+                actual_role == "COORDINATOR" or getattr(user, "is_staff", False)
+            ):
+                messages.error(request, "This account does not have Coordinator access.")
+                return render(
+                    request,
+                    "login.html",
+                    {
+                        "username_value": username_value,
+                        "selected_institute": selected_institute,
+                        "selected_role": selected_role,
+                        "next": next_url,
+                    },
+                )
+
+            if selected_role == "STAFF" and actual_role == "COORDINATOR":
+                messages.error(request, "Please select Coordinator to sign in with a Coordinator account.")
+                return render(
+                    request,
+                    "login.html",
+                    {
+                        "username_value": username_value,
+                        "selected_institute": selected_institute,
+                        "selected_role": selected_role,
+                        "next": next_url,
+                    },
+                )
+
             login(request, user)
-            role_target = _default_home_url_name(user)
+            role_target = "coordinator" if selected_role == "COORDINATOR" else _default_home_url_name(user)
             return redirect(_resolve_safe_next_url(request, role_target))
 
         messages.error(request, "Invalid username or password.")
@@ -85,6 +117,7 @@ def custom_login_view(request):
         {
             "username_value": username_value,
             "selected_institute": selected_institute,
+            "selected_role": selected_role,
             "next": request.GET.get("next", ""),
         },
     )
@@ -432,4 +465,4 @@ def export_roster_csv(request):
 def logout_view(request):
     logout(request)
     request.session.pop("unfilled_details", None)
-    return redirect("login")
+    return redirect("/accounts/login/")
