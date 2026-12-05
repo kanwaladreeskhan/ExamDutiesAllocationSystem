@@ -85,7 +85,7 @@ Staff members see their own duties at `/`.
 ## Business Rules Enforced
 - BR-01: no overlapping duties
 - BR-02: unavailable staff are not assigned
-- BR-03: each staff member's maximum duty limit is respected
+- BR-03: each staff member's maximum duty-count and configured duty-hour limits are respected
 - BR-05: manual replacements use the same rules as automatic allocation (`roster/services/rules.py`)
 
 ## Database

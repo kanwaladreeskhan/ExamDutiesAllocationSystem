@@ -80,6 +80,25 @@ def test_generate_save_draft_and_publish_roster_flow(client, setup_roster_data):
 
 
 @pytest.mark.django_db
+def test_generation_reports_all_constraints_for_unfilled_positions(
+    client, setup_roster_data
+):
+    coordinator = setup_roster_data["coord_user"]
+    staff_profile = setup_roster_data["staff_profile"]
+    staff_profile.max_duties = 0
+    staff_profile.max_duty_hours = 1
+    staff_profile.save(update_fields=["max_duties", "max_duty_hours"])
+    client.force_login(coordinator)
+
+    response = client.post(reverse("generate_roster"))
+
+    assert response.status_code == 302
+    details = client.session["unfilled_details"][0].lower()
+    assert "maximum duty count" in details
+    assert "maximum duty hours" in details
+
+
+@pytest.mark.django_db
 def test_staff_dashboard_filters_csv_and_print(client, setup_roster_data):
     coord = setup_roster_data["coord_user"]
     staff = setup_roster_data["staff_user"]

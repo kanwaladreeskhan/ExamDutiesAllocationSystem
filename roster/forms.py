@@ -1,3 +1,5 @@
+from math import isfinite
+
 from django import forms
 from django.forms import inlineformset_factory
 
@@ -69,10 +71,13 @@ class StaffForm(forms.ModelForm):
 
     class Meta:
         model = StaffProfile
-        fields = ["designation", "max_duties"]
+        fields = ["designation", "max_duties", "max_duty_hours"]
         widgets = {
             "designation": forms.TextInput(attrs={"class": "form-control"}),
             "max_duties": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+            "max_duty_hours": forms.NumberInput(
+                attrs={"class": "form-control", "min": 0, "step": "any"}
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -91,6 +96,12 @@ class StaffForm(forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("This username is already taken.")
         return username
+
+    def clean_max_duty_hours(self):
+        hours = self.cleaned_data.get("max_duty_hours")
+        if hours is not None and (not isfinite(hours) or hours < 0):
+            raise forms.ValidationError("Maximum duty hours must be a finite non-negative number.")
+        return hours
 
     def clean(self):
         cleaned = super().clean()

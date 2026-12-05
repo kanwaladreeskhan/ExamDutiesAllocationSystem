@@ -151,6 +151,7 @@
                         <th class="px-6 py-3.5 text-left">Username</th>
                         <th class="px-6 py-3.5 text-left">Designation</th>
                         <th class="px-6 py-3.5 text-left">Max Duties Cap</th>
+                        <th class="px-6 py-3.5 text-left">Max Hours Cap</th>
                         <th class="px-6 py-3.5 text-right">Actions</th>
                     </tr>
                 </thead>
@@ -181,6 +182,9 @@
                                 {{ p.max_duties }} Duties Max
                             </span>
                         </td>
+                        <td class="px-6 py-3.5 whitespace-nowrap">
+                            {{ p.max_duty_hours|default_if_none:"No hours cap" }}{% if p.max_duty_hours != None %} hrs{% endif %}
+                        </td>
                         <td class="px-6 py-3.5 whitespace-nowrap text-right space-x-2">
                             <a href="{% url 'manage:staff_edit' p.pk %}"
                                class="staff-btn-edit inline-flex items-center rounded-xs px-3 py-1 text-xs font-semibold">
@@ -194,7 +198,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" class="px-6 py-10 text-center text-xs sm:text-sm text-slate-500">
+                        <td colspan="6" class="px-6 py-10 text-center text-xs sm:text-sm text-slate-500">
                             No staff profiles configured yet. Click <strong>+ Add Staff Profile</strong> to add one.
                         </td>
                     </tr>

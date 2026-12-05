@@ -315,7 +315,8 @@ def generate_roster(request):
 
     if result.unfilled:
         request.session["unfilled_details"] = [
-            f"{u.duty.room} ({u.duty.start:%Y-%m-%d %H:%M}) Slot #{u.slot_number}: {u.reasons[0]}"
+            f"{u.duty.room} ({u.duty.start:%Y-%m-%d %H:%M}) Slot #{u.slot_number}: "
+            f"{'; '.join(u.reasons)}"
             for u in result.unfilled
         ]
         messages.warning(

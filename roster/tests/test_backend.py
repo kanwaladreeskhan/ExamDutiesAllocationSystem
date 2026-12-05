@@ -1,11 +1,13 @@
 from datetime import date, time
 
 import pytest
+from django.test import override_settings
 from django.urls import reverse
 
 from accounts.models import User
 from roster.models import (
-    Assignment, Availability, ExamSession, Room, Roster, SessionRoom, StaffProfile,
+    Assignment, Availability, ExamSession, Room, Roster, RosterChangeLog,
+    SessionRoom, StaffProfile,
 )
 from roster.forms import AvailabilityForm, ExamSessionForm, RoomForm, StaffForm
 
@@ -18,9 +20,13 @@ def make_user(username, role=User.Role.STAFF, password="Pass@12345"):
     return User.objects.create_user(username=username, password=password, role=role)
 
 
-def make_staff(username, max_duties=5):
+def make_staff(username, max_duties=5, max_duty_hours=None):
     user = make_user(username)
-    return StaffProfile.objects.create(user=user, max_duties=max_duties)
+    return StaffProfile.objects.create(
+        user=user,
+        max_duties=max_duties,
+        max_duty_hours=max_duty_hours,
+    )
 
 
 @pytest.fixture
@@ -85,6 +91,34 @@ def test_staff_form_hashes_password():
     assert profile.user.password != "Plain@12345"
     assert profile.user.check_password("Plain@12345")
     assert profile.user.role == User.Role.STAFF
+
+
+def test_staff_form_saves_and_validates_max_duty_hours():
+    form = StaffForm(data={
+        "first_name": "Hours", "last_name": "Limit", "username": "hourslimit",
+        "password": "Pass@12345", "designation": "Lecturer", "max_duties": 3,
+        "max_duty_hours": "6.5",
+    })
+    assert form.is_valid(), form.errors
+    profile = form.save()
+    assert profile.max_duty_hours == 6.5
+
+    invalid_form = StaffForm(data={
+        "first_name": "Bad", "last_name": "Limit", "username": "badlimit",
+        "password": "Pass@12345", "designation": "Lecturer", "max_duties": 3,
+        "max_duty_hours": "inf",
+    })
+    assert not invalid_form.is_valid()
+    assert "max_duty_hours" in invalid_form.errors
+
+
+def test_staff_directory_displays_max_duty_hours(coordinator):
+    make_staff("hours", max_duty_hours=6.5)
+
+    response = coordinator.get(reverse("manage:staff_list"))
+
+    assert response.status_code == 200
+    assert "6.5 hrs" in response.content.decode()
 
 
 # ---------- invalid inputs ----------
@@ -229,6 +263,52 @@ def test_replacement_over_duty_limit_rejected(coordinator, setup_roster):
     assert response.status_code == 200
     setup_roster["a1"].refresh_from_db()
     assert setup_roster["a1"].staff == setup_roster["hina"]
+
+
+def test_replacement_over_duty_hours_limit_is_rejected(coordinator, setup_roster):
+    limited = make_staff("limited-hours", max_duty_hours=2.5)
+
+    response = post_replace(coordinator, setup_roster["a1"], limited)
+
+    assert response.status_code == 200
+    setup_roster["a1"].refresh_from_db()
+    assert setup_roster["a1"].staff == setup_roster["hina"]
+    assert "maximum duty hours" in response.context["form"].errors["staff"][0].lower()
+
+
+@override_settings(
+    CHANNEL_LAYERS={"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+)
+def test_replacing_published_assignment_creates_new_immutable_version(
+    coordinator, setup_roster
+):
+    original = setup_roster["a1"]
+    original_roster = original.roster
+    original_roster.status = Roster.Status.PUBLISHED
+    original_roster.save(update_fields=["status"])
+    replacement = make_staff("replacement")
+
+    response = post_replace(coordinator, original, replacement)
+
+    assert response.status_code == 302
+    original.refresh_from_db()
+    assert original.staff == setup_roster["hina"]
+    assert original.roster.status == Roster.Status.PUBLISHED
+
+    new_roster = Roster.objects.exclude(pk=original_roster.pk).get()
+    assert new_roster.version == original_roster.version + 1
+    assert new_roster.status == Roster.Status.PUBLISHED
+    assert new_roster.published_at is not None
+    new_assignment = Assignment.objects.get(
+        roster=new_roster,
+        session_room=original.session_room,
+    )
+    assert new_assignment.staff == replacement
+    assert RosterChangeLog.objects.filter(
+        roster=new_roster,
+        changed_by__username="coord",
+        timestamp__isnull=False,
+    ).count() == 2
 
 
 def test_staff_cannot_replace(staff_client, setup_roster):

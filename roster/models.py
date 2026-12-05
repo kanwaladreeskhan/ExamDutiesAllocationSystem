@@ -12,6 +12,12 @@ class StaffProfile(models.Model):
     )
     designation = models.CharField(max_length=100, blank=True)
     max_duties = models.PositiveIntegerField(default=5)  # BR-03
+    max_duty_hours = models.FloatField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+        help_text="Optional maximum total duty hours.",
+    )
 
     def __str__(self):
         return self.user.get_full_name() or self.user.username

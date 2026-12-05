@@ -70,6 +70,7 @@ def build_staff_member(profile, dates):
         id=profile.pk,
         max_duties=profile.max_duties,
         availability=_free_windows(profile, dates),
+        max_duty_hours=profile.max_duty_hours,
     )
 
 

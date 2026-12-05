@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from accounts.decorators import coordinator_required
@@ -183,22 +184,62 @@ def assignment_replace(request, pk):
             old_staff_name = assignment.staff.user.get_full_name() or assignment.staff.user.username
             new_staff = form.cleaned_data["staff"]
             new_staff_name = new_staff.user.get_full_name() or new_staff.user.username
-
-            assignment.staff = new_staff
-            assignment.save()
-
             session = assignment.session_room.session
             room_name = assignment.session_room.room.name
-            RosterChangeLog.objects.create(
-                roster=assignment.roster,
-                changed_by=request.user,
-                action=(
-                    f"Replaced {old_staff_name} with {new_staff_name} for "
-                    f"{session.course_code} in {room_name} ({session.date})."
-                ),
-            )
+            replacing_published = assignment.roster.status == Roster.Status.PUBLISHED
 
-            if assignment.roster.status == Roster.Status.PUBLISHED:
+            with transaction.atomic():
+                if replacing_published:
+                    latest_version = (
+                        Roster.objects.order_by("-version")
+                        .values_list("version", flat=True)
+                        .first()
+                        or 0
+                    )
+                    target_roster = Roster.objects.create(
+                        version=latest_version + 1,
+                        status=Roster.Status.PUBLISHED,
+                        created_by=request.user,
+                        published_at=timezone.now(),
+                    )
+                    Assignment.objects.bulk_create([
+                        Assignment(
+                            roster=target_roster,
+                            session_room=item.session_room,
+                            staff=item.staff,
+                        )
+                        for item in assignment.roster.assignments.all()
+                    ])
+                    target_assignment = Assignment.objects.get(
+                        roster=target_roster,
+                        session_room=assignment.session_room,
+                        staff=assignment.staff,
+                    )
+                    target_assignment.staff = new_staff
+                    target_assignment.save(update_fields=["staff"])
+                    RosterChangeLog.objects.create(
+                        roster=target_roster,
+                        changed_by=request.user,
+                        action=(
+                            f"Created published Roster v{target_roster.version} "
+                            f"from v{assignment.roster.version} for a replacement."
+                        ),
+                    )
+                else:
+                    target_roster = assignment.roster
+                    assignment.staff = new_staff
+                    assignment.save(update_fields=["staff"])
+
+                RosterChangeLog.objects.create(
+                    roster=target_roster,
+                    changed_by=request.user,
+                    action=(
+                        f"Replaced {old_staff_name} with {new_staff_name} for "
+                        f"{session.course_code} in {room_name} ({session.date})."
+                    ),
+                )
+
+            if replacing_published:
                 channel_layer = get_channel_layer()
                 if channel_layer:
                     async_to_sync(channel_layer.group_send)(
@@ -212,7 +253,13 @@ def assignment_replace(request, pk):
                         },
                     )
 
-            messages.success(request, "Replacement saved and logged.")
+            if replacing_published:
+                messages.success(
+                    request,
+                    f"Replacement saved in published Roster v{target_roster.version}.",
+                )
+            else:
+                messages.success(request, "Replacement saved and logged.")
             return redirect("manage:assignment_list")
     else:
         form = ReplacementForm(assignment=assignment)
