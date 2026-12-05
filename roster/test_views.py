@@ -95,7 +95,7 @@ def test_staff_dashboard_filters_csv_and_print(client, setup_roster_data):
     resp = client.get(reverse("dashboard"), {"room": "A-101", "date": "2026-12-15"})
     assert resp.status_code == 200
     assert b"SEN-311" in resp.content
-    assert b"Total Duties: 1" in resp.content
+    assert resp.context["duty_count"] == 1
 
     # Non-matching room filter
     resp_empty = client.get(reverse("dashboard"), {"room": "Z-999"})

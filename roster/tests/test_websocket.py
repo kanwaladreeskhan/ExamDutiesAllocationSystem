@@ -9,6 +9,7 @@ from roster.consumers import NotificationConsumer
 
 
 @pytest.mark.parametrize("role", [User.Role.COORDINATOR, User.Role.STAFF])
+@pytest.mark.django_db
 @override_settings(
     CHANNEL_LAYERS={"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 )
