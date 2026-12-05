@@ -2,9 +2,9 @@ name: Django CI
 
 on:
   push:
-    branches: [ main, "feature/*" ]
+    branches: [main, "feature/*"]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   test:
@@ -45,12 +45,13 @@ jobs:
 
       - name: Run pytest
         env:
-          DJANGO_SECRET_KEY: "ci-test-secret-key"
+          SECRET_KEY: "ci-test-secret-key"
           DJANGO_DEBUG: "True"
           DB_NAME: exam_duty_db
           DB_USER: exam_admin
           DB_PASSWORD: change-this-local-password
           DB_HOST: localhost
           DB_PORT: "5432"
-          REDIS_URL: "redis://localhost:6379/0"
-        run: pytest
+          REDIS_HOST: localhost
+          REDIS_PORT: "6379"
+        run: pytest -q -s

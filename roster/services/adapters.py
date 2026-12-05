@@ -23,26 +23,45 @@ def build_duty(session_room):
 
 
 def _free_windows(profile, dates):
-    """Whole day minus the staff member's unavailable entries, per date."""
-    blocked = defaultdict(list)
-    for entry in profile.availabilities.filter(date__in=dates, is_available=False):
+    """Build allowed windows from explicit availability and unavailability entries."""
+    entries_by_date = defaultdict(list)
+    for entry in profile.availabilities.filter(date__in=dates):
         start = _dt(entry.date, entry.start_time or time.min)
-        if entry.end_time:
-            end = _dt(entry.date, entry.end_time)
-        else:
-            end = _dt(entry.date, time.min) + timedelta(days=1)
-        blocked[entry.date].append((start, end))
+        end = _dt(entry.date, entry.end_time) if entry.end_time else (
+            _dt(entry.date, time.min) + timedelta(days=1)
+        )
+        entries_by_date[entry.date].append((entry.is_available, start, end))
 
     windows = []
     for day in dates:
         cursor = _dt(day, time.min)
         day_end = cursor + timedelta(days=1)
-        for start, end in sorted(blocked.get(day, [])):
-            if start > cursor:
-                windows.append(TimeWindow(cursor, start))
-            cursor = max(cursor, end)
-        if cursor < day_end:
-            windows.append(TimeWindow(cursor, day_end))
+        entries = entries_by_date.get(day, [])
+        available = sorted(
+            (start, end) for is_available, start, end in entries if is_available
+        )
+        blocked = sorted(
+            (start, end) for is_available, start, end in entries if not is_available
+        )
+
+        allowed = available or [(cursor, day_end)]
+        for blocked_start, blocked_end in blocked:
+            remaining = []
+            for start, end in allowed:
+                if blocked_end <= start or blocked_start >= end:
+                    remaining.append((start, end))
+                    continue
+                if start < blocked_start:
+                    remaining.append((start, blocked_start))
+                if blocked_end < end:
+                    remaining.append((blocked_end, end))
+            allowed = remaining
+
+        windows.extend(
+            TimeWindow(start, end)
+            for start, end in allowed
+            if start < end
+        )
     return windows
 
 

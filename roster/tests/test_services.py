@@ -396,3 +396,5 @@ def test_replacing_with_staff_already_in_the_same_duty_is_rejected():
     issues = validate_replacement(StaffMember(id="staff-b"), slot_one, [slot_one, slot_two])
 
     assert OVERLAP in issues
+
+    

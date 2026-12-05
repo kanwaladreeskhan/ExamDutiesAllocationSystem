@@ -174,6 +174,45 @@ def test_replacement_unavailable_rejected(coordinator, setup_roster):
     assert response.status_code == 200
     setup_roster["a1"].refresh_from_db()
     assert setup_roster["a1"].staff == setup_roster["hina"]
+    assert "availability" in response.context["form"].errors["staff"][0].lower()
+
+
+def test_replacement_outside_explicit_available_window_is_rejected(coordinator, setup_roster):
+    ali = make_staff("ali")
+    Availability.objects.create(
+        staff=ali,
+        date=date(2026, 12, 15),
+        start_time=time(13, 0),
+        end_time=time(14, 0),
+        is_available=True,
+    )
+    response = post_replace(coordinator, setup_roster["a1"], ali)
+    assert response.status_code == 200
+    setup_roster["a1"].refresh_from_db()
+    assert setup_roster["a1"].staff == setup_roster["hina"]
+    assert "availability" in response.context["form"].errors["staff"][0].lower()
+
+
+def test_assignment_list_displays_session_and_room(coordinator, setup_roster):
+    response = coordinator.get(reverse("manage:assignment_list"))
+
+    assert response.status_code == 200
+    assert "S1" in response.content.decode()
+    assert "A-101" in response.content.decode()
+
+
+def test_printable_roster_displays_each_invigilator_name(coordinator, setup_roster):
+    roster = setup_roster["a1"].roster
+    roster.status = Roster.Status.PUBLISHED
+    roster.save(update_fields=["status"])
+
+    response = coordinator.get(reverse("print_roster"))
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert "Invigilator Name" in content
+    assert "hina" in content
+    assert "zara" in content
 
 
 def test_replacement_overlap_rejected(coordinator, setup_roster):

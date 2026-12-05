@@ -163,7 +163,7 @@
                     <th class="border border-[#435540] px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-[11px]">Room</th>
                     <th class="border border-[#435540] px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-[11px]">Course Code</th>
                     <th class="border border-[#435540] px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-[11px]">Hours</th>
-                    <th class="border border-[#435540] px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-[11px] w-36">Invigilator Sign</th>
+                    <th class="border border-[#435540] px-3.5 py-2.5 text-left font-semibold uppercase tracking-wider text-[11px] w-36">Invigilator Name</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-300">
@@ -187,7 +187,9 @@
                         <td class="border border-slate-300 px-3.5 py-2.5 font-medium text-slate-700">
                             {{ duty.hours }} hrs
                         </td>
-                        <td class="border border-slate-300 px-3.5 py-2.5"></td>
+                        <td class="border border-slate-300 px-3.5 py-2.5 font-semibold text-slate-900">
+                            {{ duty.staff_name }}
+                        </td>
                     </tr>
                 {% empty %}
                     <tr>

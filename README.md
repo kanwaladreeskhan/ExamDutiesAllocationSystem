@@ -104,6 +104,22 @@ docker compose exec web python -m pytest -q
 ```
 pytest creates a temporary test database, your real data is not touched.
 
+## Performance Validation
+The allocation engine target is to assign 500 one-hour session-room duties for
+100 staff members in no more than 5 seconds. The deterministic benchmark uses
+20 exam days with five exam periods per day across five rooms, and a maximum of
+10 duties per staff member. It measures allocation logic only, excluding
+database and network time.
+
+Run it with:
+```
+docker compose exec web python -m pytest -q -s roster/tests/test_performance.py
+```
+The test asserts the 5-second target and prints the observed duration and
+Python version in the test output.
+Observed local baseline: 0.581 seconds on Windows with Python 3.15.2. The CI
+workflow reruns this benchmark on Ubuntu with Python 3.12.
+
 ## Team
 - Kanwal Bibi (Team Leader): allocation algorithm, business rules, tests
 - Aamnah Attariah: database, authentication, data management, replacement, Docker setup
