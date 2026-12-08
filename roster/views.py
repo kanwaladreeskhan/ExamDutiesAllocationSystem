@@ -58,6 +58,19 @@ def custom_login_view(request):
         selected_role = (request.POST.get("login_role") or "COORDINATOR").strip().upper()
         next_url = _resolve_safe_next_url(request, "coordinator")
 
+        if selected_role not in {"COORDINATOR", "STAFF"}:
+            messages.error(request, "Please select a valid account role.")
+            return render(
+                request,
+                "login.html",
+                {
+                    "username_value": username_value,
+                    "selected_institute": selected_institute,
+                    "selected_role": "COORDINATOR",
+                    "next": next_url,
+                },
+            )
+
         if selected_institute != ALLOWED_INSTITUTE:
             messages.error(
                 request,
@@ -77,23 +90,14 @@ def custom_login_view(request):
         user = authenticate(request, username=username_value, password=password)
         if user is not None:
             actual_role = getattr(user, "role", None)
-            if selected_role == "COORDINATOR" and not (
-                actual_role == "COORDINATOR" or getattr(user, "is_staff", False)
+            if selected_role != actual_role and not (
+                selected_role == "COORDINATOR"
+                and getattr(user, "is_staff", False)
             ):
-                messages.error(request, "This account does not have Coordinator access.")
-                return render(
+                messages.error(
                     request,
-                    "login.html",
-                    {
-                        "username_value": username_value,
-                        "selected_institute": selected_institute,
-                        "selected_role": selected_role,
-                        "next": next_url,
-                    },
+                    "This account does not have access for the selected role.",
                 )
-
-            if selected_role == "STAFF" and actual_role == "COORDINATOR":
-                messages.error(request, "Please select Coordinator to sign in with a Coordinator account.")
                 return render(
                     request,
                     "login.html",

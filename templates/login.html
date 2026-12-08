@@ -225,12 +225,6 @@
                     </div>
                 {% endif %}
 
-                {% if form.non_field_errors %}
-                    <div class="rounded-[3px] border border-[#d9534f]/45 bg-[#d9534f]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#a92824]">
-                        {{ form.non_field_errors|striptags }}
-                    </div>
-                {% endif %}
-
                 <form method="POST" action="/accounts/login/" class="space-y-2">
                     {% csrf_token %}
                     {% if next %}
@@ -286,16 +280,13 @@
                                 type="text"
                                 name="username"
                                 id="id_username"
-                                value="{{ username_value|default:form.username.value|default:'' }}"
+                                value="{{ username_value|default:'' }}"
                                 placeholder="Username"
                                 autocomplete="username"
                                 required
                                 class="ed-input-control"
                             >
                         </div>
-                        {% if form.username.errors %}
-                            <p class="mt-0.5 text-[11px] text-[#d9534f]">{{ form.username.errors|striptags }}</p>
-                        {% endif %}
                     </div>
 
                     <!-- Password -->
@@ -315,9 +306,6 @@
                                 class="ed-input-control"
                             >
                         </div>
-                        {% if form.password.errors %}
-                            <p class="mt-0.5 text-[11px] text-[#d9534f]">{{ form.password.errors|striptags }}</p>
-                        {% endif %}
                     </div>
 
                     <!-- Institute -->

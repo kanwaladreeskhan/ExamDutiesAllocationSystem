@@ -1,5 +1,6 @@
 import pytest
 from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from channels.testing import WebsocketCommunicator
 from django.contrib.auth.models import AnonymousUser
 from django.test import override_settings
@@ -25,6 +26,37 @@ def test_authenticated_project_roles_can_connect_to_notifications(role):
         await communicator.disconnect()
 
     async_to_sync(connect)()
+
+
+@pytest.mark.django_db
+@override_settings(
+    CHANNEL_LAYERS={"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+)
+def test_connected_staff_receives_replacement_notification():
+    async def connect_and_receive():
+        communicator = WebsocketCommunicator(
+            NotificationConsumer.as_asgi(), "/ws/notifications/"
+        )
+        communicator.scope["user"] = User(username="staff", role=User.Role.STAFF)
+
+        connected, _ = await communicator.connect()
+        assert connected
+        await get_channel_layer().group_send(
+            "notifications",
+            {
+                "type": "duty_update",
+                "message": "A replacement was made to your exam duty.",
+            },
+        )
+
+        message = await communicator.receive_json_from()
+        assert message == {
+            "type": "duty_update",
+            "message": "A replacement was made to your exam duty.",
+        }
+        await communicator.disconnect()
+
+    async_to_sync(connect_and_receive)()
 
 
 def test_anonymous_websocket_connection_is_rejected():
