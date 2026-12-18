@@ -52,7 +52,9 @@ def test_connected_staff_receives_replacement_notification():
         message = await communicator.receive_json_from()
         assert message == {
             "type": "duty_update",
+            "title": "Roster Updated",
             "message": "A replacement was made to your exam duty.",
+            "version": None,
         }
         await communicator.disconnect()
 
