@@ -63,6 +63,24 @@
             transform: translateY(0) scale(0.985);
         }
 
+        /* Official Circular Stamp Styling */
+        .ed-official-stamp {
+            width: 96px;
+            height: 96px;
+            border: 2.5px double #435540;
+            border-radius: 9999px;
+            color: #435540;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transform: rotate(-11deg);
+            opacity: 0.85;
+            background: rgba(238, 241, 237, 0.35);
+            user-select: none;
+        }
+
         @media print {
             .no-print {
                 display: none !important;
@@ -77,6 +95,10 @@
                 border: none !important;
                 padding: 0 !important;
                 animation: none !important;
+            }
+            .ed-official-stamp {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
             @page {
                 size: A4 portrait;
@@ -201,15 +223,31 @@
             </tbody>
         </table>
 
-        <!-- Official Sign-Off Footer -->
+        <!-- Official Sign-Off Footer with Digital Signature & Official Stamp -->
         <div class="mt-14 pt-6 border-t border-slate-300 flex flex-col sm:flex-row sm:items-end justify-between gap-6 text-xs text-slate-600">
             <div>
                 <p class="font-semibold text-slate-800">ExamDuty &bull; Automated Allocation System</p>
                 <p class="mt-0.5 text-[11px] text-slate-500">Document generated electronically from published roster records.</p>
+                <p class="mt-0.5 text-[11px] text-slate-500">Printed on: {% now "d F Y, H:i" %}</p>
             </div>
-            <div class="text-right">
-                <div class="w-56 border-b border-[#52674e] mb-1.5 ml-auto"></div>
-                <p class="font-semibold text-slate-800">Exam Coordinator Signature &amp; Stamp</p>
+
+            <div class="flex items-end gap-5">
+                <!-- Official Circular Stamp -->
+                <div class="ed-official-stamp shrink-0">
+                    <span class="text-[7px] font-bold uppercase tracking-widest leading-tight">Exam Control</span>
+                    <span class="my-0.5 border-y border-[#435540] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider">Verified</span>
+                    <span class="text-[6.5px] font-semibold uppercase tracking-wider">{{ exam_period|default:"Fall 2026" }}</span>
+                </div>
+
+                <!-- Digital Signature Block -->
+                <div class="text-right">
+                    <svg class="h-11 w-44 ml-auto -mb-1 text-[#1e3a5f]" viewBox="0 0 220 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Coordinator Digital Signature">
+                        <path d="M12 44 C26 14, 38 12, 34 40 C31 52, 48 22, 62 28 C70 31, 68 42, 82 32 C95 22, 102 18, 98 38 C96 46, 114 26, 128 31 C138 35, 134 40, 148 34 C162 28, 178 26, 206 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M24 49 C78 44, 140 42, 198 40" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+                    </svg>
+                    <div class="w-56 border-b border-[#52674e] mb-1.5 ml-auto"></div>
+                    <p class="font-semibold text-slate-800">Exam Coordinator Signature &amp; Stamp</p>
+                </div>
             </div>
         </div>
 

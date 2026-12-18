@@ -72,15 +72,18 @@
 <div class="space-y-6">
 
     <!-- CMS Breadcrumb -->
-    <div class="home-panel cms-breadcrumb flex items-center justify-between">
+    <div class="home-panel cms-breadcrumb flex flex-wrap items-center justify-between gap-2">
         <div>
             <span class="font-semibold text-[#52674e]">Home</span>
             <span class="mx-1.5 text-slate-400">/</span>
             <span class="font-semibold text-slate-700">System Overview</span>
         </div>
-        <span class="rounded-xs border border-[#7a9176]/40 bg-[#eef1ed] px-2.5 py-0.5 text-[10px] font-bold text-[#435540]">
-            SEN-311 CEP
-        </span>
+        <div class="flex items-center gap-2.5">
+            <span class="text-[11px] font-semibold text-[#52674e]">{% now "l, d F Y" %}</span>
+            <span class="rounded-xs border border-[#7a9176]/40 bg-[#eef1ed] px-2.5 py-0.5 text-[10px] font-bold text-[#435540]">
+                SEN-311 CEP
+            </span>
+        </div>
     </div>
 
     <!-- Status Hero Card -->

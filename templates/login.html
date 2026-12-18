@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ExamDuty Sign In | Bahria University</title>
+    <title>Sign in | Bahria University</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -12,14 +12,13 @@
             --ed-sage-primary: #52674e;
             --ed-sage-mid: #647b60;
             --ed-sage-light: #7a9176;
-            --ed-sage-tint: #eef1ed;
-            --ed-sage-soft: #f5f7f4;
         }
 
-        @keyframes edPortalFade {
+        /* ===== KEYFRAME ANIMATIONS ===== */
+        @keyframes edHeaderDrop {
             from {
                 opacity: 0;
-                transform: translateY(8px);
+                transform: translateY(-100%);
             }
             to {
                 opacity: 1;
@@ -27,80 +26,210 @@
             }
         }
 
-        .ed-portal-card {
-            animation: edPortalFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        @keyframes edHeadingFade {
+            from {
+                opacity: 0;
+                transform: translateY(-14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
+        @keyframes edDividerExpand {
+            from {
+                transform: scaleX(0);
+                opacity: 0;
+            }
+            to {
+                transform: scaleX(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes edPortalFade {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes edCardFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        @keyframes edFieldStagger {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes edFooterRise {
+            from {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes edBgSlowZoom {
+            from {
+                transform: scale(1.06);
+            }
+            to {
+                transform: scale(1.13);
+            }
+        }
+
+        @keyframes edShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+        @keyframes edBtnShimmer {
+            from {
+                transform: translateX(-120%) skewX(-18deg);
+            }
+            to {
+                transform: translateX(260%) skewX(-18deg);
+            }
+        }
+
+        /* ===== APPLIED ANIMATIONS ===== */
+        header {
+            animation: edHeaderDrop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .ed-welcome-wrap {
+            animation: edHeadingFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+        }
+
+        .ed-divider-line {
+            transform-origin: center;
+            animation: edDividerExpand 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+        }
+
+        .ed-portal-card {
+            animation:
+                edPortalFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both,
+                edCardFloat 6s ease-in-out 0.9s infinite;
+        }
+
+        .ed-field-anim {
+            animation: edFieldStagger 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .ed-delay-1 { animation-delay: 0.28s; }
+        .ed-delay-2 { animation-delay: 0.35s; }
+        .ed-delay-3 { animation-delay: 0.42s; }
+        .ed-delay-4 { animation-delay: 0.49s; }
+        .ed-delay-5 { animation-delay: 0.56s; }
+
+        footer {
+            animation: edFooterRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+        }
+
+        .ed-error-shake {
+            animation: edShake 0.45s ease-in-out both;
+        }
+
+        /* ===== CAMPUS BACKDROP ===== */
         .ed-campus-backdrop {
             position: relative;
-            background:
-                radial-gradient(circle at 18% 18%, rgba(255, 224, 192, 0.55), transparent 45%),
-                radial-gradient(circle at 80% 24%, rgba(190, 218, 236, 0.55), transparent 48%),
-                radial-gradient(circle at 50% 88%, rgba(122, 145, 118, 0.58), transparent 55%),
-                linear-gradient(180deg, #eadfd2 0%, #c8d2c6 50%, #7d907a 100%);
             overflow: hidden;
+            background-color: #c8d2c6;
         }
 
         .ed-campus-backdrop::before {
             content: "";
             position: absolute;
-            inset: -16px;
-            background:
-                linear-gradient(to top, rgba(67, 85, 64, 0.5) 0%, rgba(100, 123, 96, 0.2) 38%, transparent 72%),
-                repeating-linear-gradient(
-                    to right,
-                    rgba(255, 255, 255, 0.14) 0px,
-                    rgba(255, 255, 255, 0.14) 16px,
-                    transparent 16px,
-                    transparent 34px
-                );
-            filter: blur(8px);
+            inset: -20px;
+            background-image: url("{% static 'images/main_campus.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: blur(6px) brightness(0.95);
+            transform: scale(1.06);
+            animation: edBgSlowZoom 18s ease-in-out infinite alternate;
             pointer-events: none;
+            z-index: 0;
         }
 
         .ed-campus-backdrop::after {
             content: "";
             position: absolute;
             inset: 0;
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            background-color: rgba(255, 255, 255, 0.1);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 245, 235, 0.20) 0%,
+                rgba(255, 255, 255, 0.08) 50%,
+                rgba(210, 220, 210, 0.22) 100%
+            );
             pointer-events: none;
+            z-index: 1;
         }
 
+        /* ===== INPUT ROW ===== */
         .ed-input-row {
             display: flex;
             align-items: stretch;
-            height: 28px;
+            height: 38px;
             border: 1px solid #cbd5e1;
-            border-radius: 3px;
+            border-radius: 4px;
             background-color: #ffffff;
             overflow: hidden;
-            transition: border-color 140ms ease, box-shadow 140ms ease;
+            transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
         }
 
         .ed-input-row:focus-within {
-            border-color: #52674e;
-            box-shadow: 0 0 0 2px rgba(82, 103, 78, 0.16);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+            transform: translateY(-1px);
         }
 
         .ed-input-prefix {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 28px;
-            background-color: #f3f5f2;
+            width: 38px;
+            background-color: #f1f5f9;
             border-right: 1px solid #cbd5e1;
             color: #475569;
-            font-size: 11px;
+            font-size: 14px;
             flex-shrink: 0;
+            transition: background-color 180ms ease, color 180ms ease;
+        }
+
+        .ed-input-row:focus-within .ed-input-prefix {
+            background-color: #e2e8f0;
+            color: #0f2957;
         }
 
         .ed-input-control {
             width: 100%;
             height: 100%;
-            padding: 0 9px;
-            font-size: 11.5px;
+            padding: 0 12px;
+            font-size: 13.5px;
             font-weight: 400;
             color: #0f172a;
             background-color: #ffffff;
@@ -110,110 +239,112 @@
 
         .ed-input-control::placeholder {
             color: #94a3b8;
-            font-size: 11px;
+            font-size: 13px;
         }
 
-        .ed-role-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            height: 30px;
-            padding: 0 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 3px;
-            background-color: #f8faf7;
-            color: #334155;
-            font-size: 11.5px;
-            font-weight: 500;
-            cursor: pointer;
-            user-select: none;
-            transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
-        }
-
-        .ed-role-option:hover {
-            border-color: #7a9176;
-            background-color: #eef1ed;
-        }
-
-        .ed-role-radio:checked + .ed-role-option {
-            border-color: #52674e;
-            background-color: #eef1ed;
-            color: #2f3e2d;
-            font-weight: 600;
-            box-shadow: 0 0 0 2px rgba(82, 103, 78, 0.16);
-        }
-
-        .ed-role-tick {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 15px;
-            height: 15px;
-            border-radius: 3px;
-            border: 1px solid #94a3b8;
-            background-color: #ffffff;
-            color: transparent;
-            font-size: 10px;
-            font-weight: 700;
-            line-height: 1;
-            transition: all 140ms ease;
-            flex-shrink: 0;
-        }
-
-        .ed-role-radio:checked + .ed-role-option .ed-role-tick {
-            border-color: #52674e;
-            background-color: #52674e;
-            color: #ffffff;
-        }
-
+        /* ===== SUBMIT BUTTON WITH SHIMMER ===== */
         .ed-btn-submit {
-            height: 29px;
-            background-color: #52674e;
-            border: 1px solid #435540;
+            position: relative;
+            overflow: hidden;
+            height: 40px;
+            background-color: #567057;
+            border: 1px solid #475e48;
             color: #ffffff;
-            font-size: 12px;
-            font-weight: 500;
-            border-radius: 3px;
-            transition: background-color 150ms ease, box-shadow 150ms ease;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
         }
 
-        .ed-btn-submit:hover {
+        .ed-btn-submit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            transform: translateX(-120%) skewX(-18deg);
+            pointer-events: none;
+        }
+
+        .ed-btn-submit:hover:not(:disabled) {
             background-color: #435540;
-            box-shadow: 0 3px 8px -2px rgba(67, 85, 64, 0.4);
+            box-shadow: 0 6px 14px -3px rgba(67, 85, 64, 0.55);
+            transform: translateY(-1.5px);
+        }
+
+        .ed-btn-submit:hover:not(:disabled)::after {
+            animation: edBtnShimmer 0.75s ease-out;
+        }
+
+        .ed-btn-submit:active:not(:disabled) {
+            transform: translateY(0.5px) scale(0.99);
+        }
+
+        .ed-btn-submit:disabled {
+            opacity: 0.78;
+            cursor: not-allowed;
+        }
+
+        /* Respect reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#f5f7f4] text-slate-800 antialiased">
 
-    <!-- Large Bahria University Top Bar -->
-    <header class="bg-[#52674e] text-white border-b border-[#435540]">
-        <div class="w-full px-5 h-[54px] flex items-center justify-between">
-            <span class="text-[22px] sm:text-[25px] font-semibold tracking-tight leading-none">Bahria University</span>
+    <!-- Top Header with Bahria University Logo & Title -->
+    <header class="relative z-10 bg-[#677c68] text-white border-b border-[#536654]">
+        <div class="w-full px-3 h-[48px] flex items-center justify-start gap-2">
+            <img
+                src="{% static 'images/logo.jpg' %}"
+                alt="Bahria University Logo"
+                class="h-[34px] w-[34px] object-contain rounded-full bg-white p-0.5 transition-transform duration-300 hover:scale-110 hover:rotate-3"
+                onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/en/2/29/Bahria_University_Logo.png';"
+            >
+            <span class="text-[21px] font-serif font-semibold tracking-wide leading-none">
+                Bahria University
+            </span>
         </div>
     </header>
 
-    <!-- Sub-Header Strip -->
-    <div class="bg-white border-b border-slate-200 h-[48px] px-4 flex items-center justify-center">
-        <h1 class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-slate-800 leading-none">
-            ExamDuty
-        </h1>
-    </div>
+    <!-- Main Backdrop & Centered Sign-In Box -->
+    <main class="ed-campus-backdrop flex-1 flex flex-col items-center justify-start px-4 pt-5 pb-10">
 
-    <!-- Main Backdrop & Centered Sign-In Box Positioned Slightly Higher -->
-    <main class="ed-campus-backdrop flex-1 flex flex-col items-center justify-start px-4 pt-6 pb-14">
-        <div class="ed-portal-card relative z-10 w-full max-w-[430px] rounded-[4px] border border-[#cfd6cd] bg-white shadow-md overflow-hidden">
+        <!-- Welcome Heading & Gold Divider -->
+        <div class="ed-welcome-wrap relative z-10 text-center mb-4">
+            <h1 class="text-[26px] font-bold text-[#0f2957] tracking-tight leading-tight">
+                Welcome to Bahria University
+            </h1>
+            <div class="flex items-center justify-center gap-2.5 mt-1">
+                <span class="ed-divider-line h-[1.5px] w-16 bg-[#d99b26]"></span>
+                <span class="text-[#0f2957] text-sm leading-none">&#127891;</span>
+                <span class="ed-divider-line h-[1.5px] w-16 bg-[#d99b26]"></span>
+            </div>
+        </div>
+
+        <!-- Card -->
+        <div class="ed-portal-card relative z-10 w-full max-w-[515px] rounded-[12px] border border-white/80 bg-gradient-to-b from-[#f8fafc] via-[#eef2f6] to-[#dfe5ec] shadow-[0_18px_45px_rgba(0,0,0,0.30)] overflow-hidden">
 
             <!-- Card Header -->
-            <div class="bg-gradient-to-b from-[#f8f9f8] to-[#eaeeea] border-b border-[#d4dad2] px-4 py-2.5">
-                <h2 class="text-[14px] font-semibold text-slate-700 leading-tight">ExamDuty Sign in</h2>
+            <div class="px-5 py-3.5 border-b border-slate-300/90 flex items-center gap-2.5 bg-white/45">
+                <span class="text-[22px] leading-none" aria-hidden="true">&#128104;&#8205;&#127979;</span>
+                <h2 class="text-[19px] font-bold text-[#4d634e] tracking-tight leading-none">
+                    Sign in
+                </h2>
             </div>
 
-            <div class="p-3.5 space-y-2.5">
+            <!-- Card Body -->
+            <div class="px-5 py-4 space-y-3.5">
                 {% if messages %}
                     <div class="space-y-1.5">
                         {% for message in messages %}
-                            <div class="rounded-[3px] border px-2.5 py-1.5 text-[11px] font-normal
+                            <div class="ed-error-shake rounded-[4px] border px-2.5 py-1.5 text-[12px]
                                 {% if 'error' in message.tags or 'warning' in message.tags %}
                                     border-[#d9534f]/45 bg-[#d9534f]/10 text-[#a92824]
                                 {% else %}
@@ -225,53 +356,15 @@
                     </div>
                 {% endif %}
 
-                <form method="POST" action="/accounts/login/" class="space-y-2">
+                <form id="ed-login-form" method="POST" action="/accounts/login/" class="space-y-3.5">
                     {% csrf_token %}
                     {% if next %}
                         <input type="hidden" name="next" value="{{ next }}">
                     {% endif %}
 
-                    <!-- Role Tick Selector (Coordinator / Staff) -->
-                    {% with active_role=selected_role|default:"COORDINATOR" %}
-                    <div>
-                        <span class="block text-[11px] font-medium text-slate-700 mb-1">
-                            Sign In As:
-                        </span>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <input type="radio"
-                                       name="login_role"
-                                       id="role_coordinator"
-                                       value="COORDINATOR"
-                                       class="ed-role-radio sr-only"
-                                       {% if active_role == "COORDINATOR" %}checked{% endif %}
-                                       required>
-                                <label for="role_coordinator" class="ed-role-option">
-                                    <span>Coordinator</span>
-                                    <span class="ed-role-tick" aria-hidden="true">&#10003;</span>
-                                </label>
-                            </div>
-
-                            <div>
-                                <input type="radio"
-                                       name="login_role"
-                                       id="role_staff"
-                                       value="STAFF"
-                                       class="ed-role-radio sr-only"
-                                       {% if active_role == "STAFF" %}checked{% endif %}
-                                       required>
-                                <label for="role_staff" class="ed-role-option">
-                                    <span>Staff</span>
-                                    <span class="ed-role-tick" aria-hidden="true">&#10003;</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    {% endwith %}
-
                     <!-- Username -->
-                    <div>
-                        <label for="id_username" class="block text-[11px] font-medium text-slate-700 mb-0.5">
+                    <div class="ed-field-anim ed-delay-1">
+                        <label for="id_username" class="block text-[13px] font-bold text-slate-800 mb-1.5">
                             Username:
                         </label>
                         <div class="ed-input-row">
@@ -290,8 +383,8 @@
                     </div>
 
                     <!-- Password -->
-                    <div>
-                        <label for="id_password" class="block text-[11px] font-medium text-slate-700 mb-0.5">
+                    <div class="ed-field-anim ed-delay-2">
+                        <label for="id_password" class="block text-[13px] font-bold text-slate-800 mb-1.5">
                             Password:
                         </label>
                         <div class="ed-input-row">
@@ -309,9 +402,9 @@
                     </div>
 
                     <!-- Institute -->
-                    {% with active_inst=selected_institute|default:"karachi_campus" %}
-                    <div>
-                        <label for="id_institute" class="block text-[11px] font-medium text-slate-700 mb-0.5">
+                    {% with active_inst=selected_institute|default:"" %}
+                    <div class="ed-field-anim ed-delay-3">
+                        <label for="id_institute" class="block text-[13px] font-bold text-slate-800 mb-1.5">
                             Institute:
                         </label>
                         <div class="ed-input-row">
@@ -337,9 +430,25 @@
                     </div>
                     {% endwith %}
 
+                    <!-- Role Dropdown: Coordinator / Staff -->
+                    {% with active_role=selected_role|default:"COORDINATOR" %}
+                    <div class="ed-field-anim ed-delay-4">
+                        <label for="id_role" class="block text-[13px] font-bold text-slate-800 mb-1.5">
+                            Role:
+                        </label>
+                        <div class="ed-input-row">
+                            <span class="ed-input-prefix" aria-hidden="true">&#128100;&#9881;</span>
+                            <select name="login_role" id="id_role" class="ed-input-control" required>
+                                <option value="COORDINATOR" {% if active_role == "COORDINATOR" %}selected{% endif %}>Coordinator</option>
+                                <option value="STAFF" {% if active_role == "STAFF" %}selected{% endif %}>Staff</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% endwith %}
+
                     <!-- Sign In Button -->
-                    <div class="pt-1">
-                        <button type="submit" class="ed-btn-submit w-full cursor-pointer">
+                    <div class="pt-1 ed-field-anim ed-delay-5">
+                        <button id="ed-submit-btn" type="submit" class="ed-btn-submit w-full cursor-pointer">
                             Sign In
                         </button>
                     </div>
@@ -349,10 +458,20 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-[#eef1ed] border-t border-[#d4dad2] px-4 py-1 text-[11px] text-slate-600 flex items-center justify-between">
-        <span>2026 &copy; Bahria University</span>
-        <span class="font-medium text-[#52674e]">ExamDuty</span>
+    <footer class="relative z-10 bg-white/85 border-t border-slate-300 px-4 py-1.5 text-[12px] text-slate-700 flex items-center justify-between">
+        <span>2026 &copy; <a href="#" class="text-[#3b82a6] hover:underline">Bahria University</a></span>
     </footer>
 
+    <script>
+        (function() {
+            const form = document.getElementById('ed-login-form');
+            const btn = document.getElementById('ed-submit-btn');
+            if (!form || !btn) return;
+            form.addEventListener('submit', function() {
+                btn.disabled = true;
+                btn.textContent = 'Signing in...';
+            });
+        })();
+    </script>
 </body>
 </html>

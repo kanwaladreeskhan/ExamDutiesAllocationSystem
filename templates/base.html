@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-[#eef1ed]">
+<html lang="en" class="h-full bg-[#eef1ed] scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,52 +9,58 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        html { scroll-behavior: smooth; }
         body { font-family: 'Inter', sans-serif; }
         @media print { .no-print { display: none !important; } }
 
         @keyframes fadeSlideUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes toastPop {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.97);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         @keyframes dropdownReveal {
-            from {
-                opacity: 0;
-                transform: translateY(-6px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes scrollMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
         }
 
         .animate-page-in {
-            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
         .animate-toast-in {
-            animation: toastPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: toastPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
         .animate-dropdown-in {
             animation: dropdownReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Automatic scrolling announcement bar (reusable inside any page) */
+        .auto-scroll-bar {
+            overflow: hidden;
+            white-space: nowrap;
+            background: #f4f6f3;
+            border: 1px solid #d5ddd3;
+            border-radius: 0.375rem;
+            padding: 0.45rem 0.75rem;
+        }
+        .auto-scroll-track {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scrollMarquee 22s linear infinite;
+        }
+        .auto-scroll-bar:hover .auto-scroll-track {
+            animation-play-state: paused;
         }
 
         /* Smooth CSS grid accordion transition */
@@ -177,7 +183,7 @@
         }
     </style>
 </head>
-<body class="min-h-full flex bg-[#eef1ed] text-slate-800 antialiased">
+<body class="min-h-full flex bg-[#eef1ed] text-slate-800 antialiased overflow-x-hidden">
 
 {% if user.is_authenticated %}
     <!-- Mobile Sidebar Backdrop -->
@@ -362,7 +368,7 @@
     </aside>
 
     <!-- Main Content Shell -->
-    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+    <div class="flex-1 min-w-0 lg:pl-64 flex flex-col min-h-screen">
         <!-- Top Portal Header Bar (Desktop + Mobile) -->
         <header class="no-print sticky top-0 z-30 flex items-center justify-between bg-[#7a9176] text-white h-12 shadow-2xs border-b border-[#5b7158]">
             <div class="flex items-center gap-2.5 px-4 min-w-0">
@@ -373,63 +379,65 @@
                 <span class="truncate text-sm sm:text-base font-medium tracking-tight">Bahria University Karachi Campus</span>
             </div>
 
-            <!-- Right User Name & Dropdown Trigger -->
-            <div class="relative h-full">
-                <button type="button"
-                        id="user-menu-btn"
-                        onclick="toggleUserDropdown(event)"
-                        class="flex h-full items-center gap-2.5 bg-[#4c4e4b] hover:bg-[#3d3f3c] px-4 text-xs font-semibold text-white border-l border-[#3a3c39] transition-colors cursor-pointer">
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#52674e] text-[11px] font-extrabold shadow-2xs">
-                        {{ user.get_full_name|default:user.username|slice:":2"|upper }}
-                    </span>
-                    <span class="max-w-[160px] sm:max-w-[220px] truncate tracking-wide">
-                        {{ user.username }}
-                    </span>
-                    <svg id="user-menu-caret" class="h-3.5 w-3.5 text-white/90 transition-transform duration-150" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-
-                <!-- Profile, Sign Out & Change Password Popover Card -->
-                <div id="user-dropdown-menu"
-                     class="animate-dropdown-in hidden absolute right-0 top-full z-50 w-72 bg-[#6d7f68] text-white border border-[#52674e] shadow-2xl">
-                    <!-- Avatar & Identity Block -->
-                    <div class="flex flex-col items-center px-5 py-5 text-center border-b border-white/15">
-                        <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white text-[#52674e] text-2xl font-extrabold shadow-md border-2 border-[#e2ebe0]">
+            <div class="flex items-center h-full">
+                <!-- Right User Name & Dropdown Trigger -->
+                <div class="relative h-full">
+                    <button type="button"
+                            id="user-menu-btn"
+                            onclick="toggleUserDropdown(event)"
+                            class="flex h-full items-center gap-2.5 bg-[#4c4e4b] hover:bg-[#3d3f3c] px-4 text-xs font-semibold text-white border-l border-[#3a3c39] transition-colors cursor-pointer">
+                        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[#52674e] text-[11px] font-extrabold shadow-2xs">
                             {{ user.get_full_name|default:user.username|slice:":2"|upper }}
+                        </span>
+                        <span class="max-w-[160px] sm:max-w-[220px] truncate tracking-wide">
+                            {{ user.username }}
+                        </span>
+                        <svg id="user-menu-caret" class="h-3.5 w-3.5 text-white/90 transition-transform duration-150" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+
+                    <!-- Profile, Sign Out & Change Password Popover Card -->
+                    <div id="user-dropdown-menu"
+                         class="animate-dropdown-in hidden absolute right-0 top-full z-50 w-72 bg-[#6d7f68] text-white border border-[#52674e] shadow-2xl">
+                        <!-- Avatar & Identity Block -->
+                        <div class="flex flex-col items-center px-5 py-5 text-center border-b border-white/15">
+                            <div class="flex h-20 w-20 items-center justify-center rounded-full bg-white text-[#52674e] text-2xl font-extrabold shadow-md border-2 border-[#e2ebe0]">
+                                {{ user.get_full_name|default:user.username|slice:":2"|upper }}
+                            </div>
+                            <p class="mt-3 text-sm font-extrabold uppercase tracking-wide text-white">
+                                {{ user.get_full_name|default:user.username }}
+                            </p>
+                            <p class="mt-0.5 text-xs text-white/85 break-all">
+                                {{ user.email|default:user.username }}
+                            </p>
                         </div>
-                        <p class="mt-3 text-sm font-extrabold uppercase tracking-wide text-white">
-                            {{ user.get_full_name|default:user.username }}
-                        </p>
-                        <p class="mt-0.5 text-xs text-white/85 break-all">
-                            {{ user.email|default:user.username }}
-                        </p>
-                    </div>
 
-                    <!-- Menu Actions -->
-                    <div class="divide-y divide-white/10 text-sm font-semibold">
-                        <a href="{% if user.role == 'COORDINATOR' %}{% url 'coordinator' %}{% else %}{% url 'dashboard' %}{% endif %}"
-                           class="flex items-center gap-3 px-5 py-3.5 text-white hover:bg-[#5e7059] transition-colors">
-                            <span class="flex h-7 w-7 items-center justify-center rounded bg-white/25 text-white text-xs">&#128100;</span>
-                            <span>Profile</span>
-                        </a>
+                        <!-- Menu Actions -->
+                        <div class="divide-y divide-white/10 text-sm font-semibold">
+                            <a href="{% if user.role == 'COORDINATOR' %}{% url 'coordinator' %}{% else %}{% url 'dashboard' %}{% endif %}"
+                               class="flex items-center gap-3 px-5 py-3.5 text-white hover:bg-[#5e7059] transition-colors">
+                                <span class="flex h-7 w-7 items-center justify-center rounded bg-white/25 text-white text-xs">&#128100;</span>
+                                <span>Profile</span>
+                            </a>
 
-                        <form method="POST" action="{% url 'logout' %}" class="m-0 bg-[#4b3837] hover:bg-[#3e2e2d] border-l-4 border-[#e74c3c] transition-colors">
-                            {% csrf_token %}
-                            <button type="submit"
-                                    class="w-full flex items-center gap-3 px-4 py-3.5 text-left text-white font-semibold cursor-pointer">
-                                <span class="flex h-7 w-7 items-center justify-center rounded bg-[#e74c3c] text-white text-xs">&#10162;</span>
-                                <span>Sign Out</span>
-                            </button>
-                        </form>
+                            <form method="POST" action="{% url 'logout' %}" class="m-0 bg-[#4b3837] hover:bg-[#3e2e2d] border-l-4 border-[#e74c3c] transition-colors">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="w-full flex items-center gap-3 px-4 py-3.5 text-left text-white font-semibold cursor-pointer">
+                                    <span class="flex h-7 w-7 items-center justify-center rounded bg-[#e74c3c] text-white text-xs">&#10162;</span>
+                                    <span>Sign Out</span>
+                                </button>
+                            </form>
 
-                        {% if user.has_usable_password %}
-                        <a href="{% url 'password_change' %}"
-                           class="flex items-center gap-3 px-5 py-3.5 text-white hover:bg-[#5e7059] transition-colors">
-                            <span class="flex h-7 w-7 items-center justify-center rounded bg-white/25 text-white text-xs">&#128273;</span>
-                            <span>Change Password</span>
-                        </a>
-                        {% endif %}
+                            {% if user.has_usable_password %}
+                            <a href="{% url 'password_change' %}"
+                               class="flex items-center gap-3 px-5 py-3.5 text-white hover:bg-[#5e7059] transition-colors">
+                                <span class="flex h-7 w-7 items-center justify-center rounded bg-white/25 text-white text-xs">&#128273;</span>
+                                <span>Change Password</span>
+                            </a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -503,8 +511,16 @@ function toggleMobileSidebar(open) {
     const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
     const wsUrl = protocol + window.location.host + '/ws/notifications/';
     let reconnectTimer = null;
+    let activeSocket = null;
 
-    function showNotification(message) {
+    function setSocketStatus(dotClass, text) {
+        const dot = document.getElementById('ws-status-dot');
+        const txt = document.getElementById('ws-status-text');
+        if (dot) dot.className = dotClass;
+        if (txt) txt.textContent = text;
+    }
+
+    function showNotification(message, heading) {
         const banner = document.getElementById('ws-alert-banner');
         const bannerText = document.getElementById('ws-alert-text');
         if (banner && bannerText) {
@@ -526,7 +542,7 @@ function toggleMobileSidebar(open) {
 
         const title = document.createElement('p');
         title.className = 'font-bold text-slate-900';
-        title.textContent = 'Real-Time Roster Alert';
+        title.textContent = heading || 'Real-Time Roster Alert';
 
         const text = document.createElement('p');
         text.className = 'mt-0.5 text-slate-600 text-xs leading-relaxed';
@@ -553,29 +569,46 @@ function toggleMobileSidebar(open) {
             clearTimeout(reconnectTimer);
             reconnectTimer = null;
         }
-        const socket = new WebSocket(wsUrl);
-        socket.onopen = () => {
-            const dot = document.getElementById('ws-status-dot');
-            const txt = document.getElementById('ws-status-text');
-            if (dot) dot.className = 'h-2 w-2 rounded-full bg-[#5cb85c]';
-            if (txt) txt.textContent = 'Live Socket Active';
+        if (activeSocket && (activeSocket.readyState === WebSocket.OPEN || activeSocket.readyState === WebSocket.CONNECTING)) {
+            return;
+        }
+
+        try {
+            activeSocket = new WebSocket(wsUrl);
+        } catch (err) {
+            setSocketStatus('h-2 w-2 rounded-full bg-red-400', 'Socket Unavailable');
+            reconnectTimer = setTimeout(connect, 5000);
+            return;
+        }
+
+        activeSocket.onopen = () => {
+            setSocketStatus('h-2 w-2 rounded-full bg-[#5cb85c]', 'Live Socket Active');
         };
-        socket.onmessage = (e) => {
+
+        activeSocket.onmessage = (e) => {
             try {
                 const data = JSON.parse(e.data);
-                if (data.message) showNotification(data.message);
+                if (data.message) showNotification(data.message, data.title);
             } catch {
                 showNotification(e.data);
             }
         };
-        socket.onclose = () => {
-            const dot = document.getElementById('ws-status-dot');
-            const txt = document.getElementById('ws-status-text');
-            if (dot) dot.className = 'h-2 w-2 rounded-full bg-amber-300 animate-ping';
-            if (txt) txt.textContent = 'Reconnecting...';
+
+        activeSocket.onerror = () => {
+            setSocketStatus('h-2 w-2 rounded-full bg-amber-300 animate-ping', 'Socket Error — Retrying');
+        };
+
+        activeSocket.onclose = (event) => {
+            activeSocket = null;
+            if (event.code === 4401) {
+                setSocketStatus('h-2 w-2 rounded-full bg-red-400', 'Unauthorized Socket');
+                return;
+            }
+            setSocketStatus('h-2 w-2 rounded-full bg-amber-300 animate-ping', 'Reconnecting...');
             reconnectTimer = setTimeout(connect, 4000);
         };
     }
+
     connect();
 })();
 </script>
