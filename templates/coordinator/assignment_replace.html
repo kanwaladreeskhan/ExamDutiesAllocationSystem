@@ -32,37 +32,32 @@
     }
 
     .replace-btn-back {
-        background-color: #eef1ed;
-        border: 1px solid #7a9176;
-        color: #3b4b38;
-        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 130ms ease;
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
 
     .replace-btn-back:hover {
+        background-color: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    .replace-btn-submit {
         background-color: #52674e;
-        border-color: #435540;
-        color: #ffffff;
-        transform: translateY(-1px);
-    }
-
-    .replace-btn-back:active {
-        transform: translateY(0) scale(0.985);
-    }
-
-    .replace-btn-green {
-        background-color: #5cb85c;
-        border: 1px solid #4cae4c;
+        border: 1px solid #435540;
         color: #ffffff;
         transition: background-color 160ms ease, transform 130ms ease, box-shadow 160ms ease;
     }
 
-    .replace-btn-green:hover {
-        background-color: #4cae4c;
+    .replace-btn-submit:hover {
+        background-color: #435540;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px -3px rgba(76, 174, 76, 0.4);
+        box-shadow: 0 4px 10px -3px rgba(67, 85, 64, 0.38);
     }
 
-    .replace-btn-green:active {
+    .replace-btn-submit:active {
         transform: translateY(0) scale(0.985);
     }
 
@@ -74,8 +69,8 @@
     }
 
     .replace-btn-cancel:hover {
-        background-color: #eef1ed;
-        border-color: #7a9176;
+        background-color: #e2e8f0;
+        border-color: #94a3b8;
         color: #1e293b;
         transform: translateY(-1px);
     }
@@ -83,71 +78,92 @@
     .replace-btn-cancel:active {
         transform: translateY(0) scale(0.985);
     }
+
+    select, input[type="text"], input[type="number"], textarea {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 0.375rem;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.875rem;
+        color: #1e293b;
+        background-color: #ffffff;
+    }
+
+    select:focus, input:focus, textarea:focus {
+        outline: none;
+        border-color: #52674e;
+        box-shadow: 0 0 0 2px rgba(82, 103, 78, 0.15);
+    }
 </style>
 
-<div class="max-w-2xl mx-auto space-y-5">
+<div class="max-w-3xl mx-auto space-y-5">
 
-    <!-- CMS Breadcrumb & Back Button -->
-    <div class="replace-panel cms-breadcrumb flex items-center justify-between gap-2">
-        <div class="text-xs">
+    <!-- 1. CMS Breadcrumb Bar (Date on Right, matching Add Staff Profile) -->
+    <div class="replace-panel cms-breadcrumb flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 bg-[#f7f8f6] px-4 py-2.5 text-xs">
+        <div>
             <a href="{% url 'coordinator' %}" class="font-semibold text-[#52674e] hover:underline">Home</a>
             <span class="mx-1.5 text-slate-400">/</span>
             <a href="{{ assignment_list_url }}" class="font-semibold text-[#52674e] hover:underline">Duty Assignments</a>
             <span class="mx-1.5 text-slate-400">/</span>
             <span class="font-semibold text-slate-700">Replace Invigilator</span>
         </div>
-        <button type="button"
-                onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '{{ assignment_list_url }}'; }"
-                class="replace-btn-back rounded-xs px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer">
-            &larr; Back
-        </button>
+        <span class="text-xs font-medium text-[#52674e]">
+            {% now "l, d F Y" %}
+        </span>
     </div>
 
-    <!-- Back Link & Header -->
-    <div class="replace-panel" style="animation-delay: 0.04s;">
-        <a href="{{ assignment_list_url }}"
-           class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52674e] hover:text-[#435540] hover:underline transition">
-            &larr; Back to Duty Assignments
-        </a>
-        <div class="mt-2 flex items-center gap-2.5 border-b border-slate-300 pb-3">
-            <span class="flex h-7 w-7 items-center justify-center rounded-xs border border-[#7a9176]/50 bg-[#eef1ed] text-[#52674e] text-xs font-bold">
+    <!-- 2. Header Row (Title on Left + White Bordered Back Button on Right) -->
+    <div class="replace-panel flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-3.5" style="animation-delay: 0.04s;">
+        <div class="flex items-start gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-[#7a9176]/45 bg-[#eef1ed] text-[#435540] text-base font-bold">
                 &#8644;
             </span>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Replace Assigned Invigilator</h1>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Replace Assigned Invigilator</h1>
+                <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                    Swap the assigned faculty member with a verified, conflict-free replacement.
+                </p>
+            </div>
         </div>
-        <p class="mt-1.5 text-xs sm:text-sm text-slate-600">
-            Swap the assigned faculty member with a verified, conflict-free replacement.
-        </p>
+
+        <a href="{{ assignment_list_url }}"
+           class="replace-btn-back inline-flex items-center gap-1.5 self-start sm:self-center rounded-md px-3.5 py-2 text-xs font-semibold shadow-2xs shrink-0">
+            <span>&lsaquo;</span>
+            <span>Back to Duties</span>
+        </a>
     </div>
 
-    <!-- Main Card -->
+    <!-- 3. Main Card -->
     <div class="replace-panel rounded-md border border-slate-300 bg-white shadow-2xs overflow-hidden" style="animation-delay: 0.08s;">
-        <!-- Current Allocation Snapshot -->
-        <div class="replace-card-bar p-5">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-3">Current Duty Details</p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div class="rounded-xs bg-white border border-slate-300 p-3.5 shadow-2xs">
-                    <p class="text-[11px] text-slate-500">Exam Session</p>
-                    <p class="mt-0.5 text-xs font-semibold text-slate-900">{{ assignment.session_room.session }}</p>
-                </div>
-                <div class="rounded-xs bg-white border border-slate-300 p-3.5 shadow-2xs">
-                    <p class="text-[11px] text-slate-500">Assigned Room</p>
-                    <p class="mt-0.5 text-xs font-semibold text-[#435540]">{{ assignment.session_room.room.name }}</p>
-                </div>
-                <div class="rounded-xs bg-white border border-slate-300 p-3.5 shadow-2xs">
-                    <p class="text-[11px] text-slate-500">Current Staff</p>
-                    <p class="mt-0.5 text-xs font-bold text-[#52674e]">{{ assignment.staff }}</p>
-                </div>
-            </div>
+        <!-- Top Info Bar (matching Add Staff Profile style) -->
+        <div class="replace-card-bar px-5 py-3 flex items-center gap-2.5">
+            <span class="h-2.5 w-2.5 rounded-full bg-[#4cae4c] shrink-0"></span>
+            <p class="text-xs font-medium text-slate-700">
+                Automated clash detection is active: only eligible, available staff members appear in the dropdown.
+            </p>
         </div>
 
-        <!-- Replacement Selection Form -->
-        <div class="p-6">
-            <div class="mb-5 rounded-xs border border-[#5cb85c]/45 bg-[#5cb85c]/10 px-4 py-3 text-xs font-medium text-[#265e26] flex items-center gap-2.5">
-                <span class="h-2 w-2 rounded-full bg-[#4cae4c] shrink-0"></span>
-                <span>Automated clash detection is active: only eligible, available staff members appear in the dropdown.</span>
+        <div class="p-6 space-y-6">
+            <!-- Current Duty Details -->
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-3">Current Duty Details</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="rounded-md bg-[#f8faf8] border border-slate-200 p-3.5">
+                        <p class="text-[11px] text-slate-500">Exam Session</p>
+                        <p class="mt-0.5 text-xs font-semibold text-slate-900">{{ assignment.session_room.session }}</p>
+                    </div>
+                    <div class="rounded-md bg-[#f8faf8] border border-slate-200 p-3.5">
+                        <p class="text-[11px] text-slate-500">Assigned Room</p>
+                        <p class="mt-0.5 text-xs font-semibold text-[#435540]">{{ assignment.session_room.room.name }}</p>
+                    </div>
+                    <div class="rounded-md bg-[#f8faf8] border border-slate-200 p-3.5">
+                        <p class="text-[11px] text-slate-500">Current Staff</p>
+                        <p class="mt-0.5 text-xs font-bold text-[#52674e]">{{ assignment.staff }}</p>
+                    </div>
+                </div>
             </div>
 
+            <!-- Replacement Selection Form -->
             <form method="POST" class="space-y-5">
                 {% csrf_token %}
                 {% for field in form %}
@@ -167,11 +183,11 @@
 
                 <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
                     <a href="{{ assignment_list_url }}"
-                       class="replace-btn-cancel rounded-xs px-4 py-2 text-xs font-semibold">
+                       class="replace-btn-cancel rounded px-4 py-2 text-xs font-semibold">
                         Cancel
                     </a>
                     <button type="submit"
-                            class="replace-btn-green rounded-xs px-5 py-2 text-xs font-semibold cursor-pointer">
+                            class="replace-btn-submit rounded px-5 py-2 text-xs font-semibold cursor-pointer">
                         Confirm Replacement
                     </button>
                 </div>
