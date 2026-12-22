@@ -24,10 +24,13 @@ services:
       retries: 5
 
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     volumes:
-      - .:/app
+      - ./backend:/app
+      - ./frontend:/frontend
     ports:
       - "8000:8000"
     environment:

@@ -17,17 +17,15 @@ shows unfilled duties and validates replacements before publishing.
 
 ## Folder Structure
 ```
-config/          Django project settings and root URLs
-accounts/        Custom user model, login, role permissions (mixins, decorators)
-roster/          Roster app
-  models.py      Database tables (staff, availability, rooms, sessions, rosters, assignments)
-  forms.py       Forms with validation
-  data_views.py  Coordinator data management screens (CRUD) and replacement
-  data_urls.py   URLs under /manage/
-  services/      Business logic (rules.py, allocation.py, adapters.py)
-  management/    seed_data command
-  tests/         Tests
-templates/       HTML templates (login, coordinator, staff)
+backend/
+  manage.py      Django command-line entry point
+  requirements.txt
+  config/        Django project settings and root URLs
+  accounts/      Custom user model, login, role permissions (mixins, decorators)
+  roster/        Roster app, models, forms, services, management commands and tests
+frontend/
+  templates/     HTML templates (login, coordinator, staff)
+  static/        CSS, JavaScript and images
 ```
 
 ## Setup (Docker)
